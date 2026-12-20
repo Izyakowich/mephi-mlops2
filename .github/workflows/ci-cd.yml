@@ -15,10 +15,10 @@ jobs:
     outputs:
       image: ${{ steps.registry.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - id: registry
         run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements-monitor.txt
       - run: |
@@ -26,7 +26,7 @@ jobs:
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 dvc repro
           python -m ml.benchmark --out reports/benchmark-ci.json
           python -m monitoring.drift
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: build-output
           path: |
@@ -38,8 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, packages: write }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
       - uses: actions/download-artifact@v4
