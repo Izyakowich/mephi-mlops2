@@ -30,6 +30,7 @@ RUN pip install --no-cache-dir --no-index --find-links=/wheels \
 COPY backend ./backend
 COPY --from=trainer /app/models/a/model.int8.onnx /app/models/a/model.onnx /app/models/a/metadata.json ./models/a/
 COPY --from=trainer /app/models/b/model.int8.onnx /app/models/b/model.onnx /app/models/b/metadata.json ./models/b/
+RUN pip uninstall -y pip || true
 USER 10001
 EXPOSE 8000
 CMD ["uvicorn","backend.app:app","--host","0.0.0.0","--port","8000","--no-access-log"]
