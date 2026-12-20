@@ -11,7 +11,8 @@ RUN if [ -f /release/model.int8.onnx ]; then test -f /release/metadata.json && c
 
 FROM python:3.11-slim AS wheels
 WORKDIR /app
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir --upgrade "setuptools>=78.1.1" "wheel>=0.46.2" && \
     pip wheel --no-cache-dir --wheel-dir=/wheels \
     numpy==1.26.4 onnxruntime==1.20.1 \
     fastapi==0.141.1 starlette==1.6.0 \
@@ -19,7 +20,8 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
 
 FROM python:3.11-slim AS runtime
 WORKDIR /app
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir --upgrade "setuptools>=78.1.1" "wheel>=0.46.2"
 COPY --from=wheels /wheels /wheels
 RUN pip install --no-cache-dir --no-index --find-links=/wheels \
     numpy onnxruntime fastapi starlette==1.6.0 uvicorn prometheus-client \
