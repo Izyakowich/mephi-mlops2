@@ -1,0 +1,1 @@
+{'drift_share': 1.0, 'data_drift': True, 'concept_drift_proxy': True, 'performance_decay': False, 'reference': {'roc_auc': 0.7816306965877208, 'pr_auc': 0.5558479023353128, 'log_loss': 0.4297965495438805}, 'current': {'roc_auc': 0.7903019567359579, 'pr_auc': 0.6779655454778449, 'log_loss': 0.5177989091159733}, 'auc_drop': -0.008671260148237159}

@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Учебный скоринг</title><style>body{font:16px system-ui;background:#f3f5f8;color:#182230;max-width:720px;margin:50px auto;padding:24px}main{background:white;border-radius:20px;padding:24px}input,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #bbb;border-radius:8px}button{background:#153a68;color:white}pre{white-space:pre-wrap}</style><main><h1>Кредитный скоринг · MLOps</h1><p>Учебное демо на исторических данных UCI. Не предназначено для выдачи кредитов.</p><form id="form"><label>Ключ API<input id="key" type="password" required></label><label>Идентификатор эксперимента<input id="id" value="demo-1" required></label><label>Финансовые признаки клиента (JSON)<textarea id="features" rows="12">{
+  "LIMIT_BAL": 50000.0,
+  "PAY_0": -1.0,
+  "PAY_2": -1.0,
+  "PAY_3": -1.0,
+  "PAY_4": -1.0,
+  "PAY_5": 0.0,
+  "PAY_6": 0.0,
+  "BILL_AMT1": 1540.0,
+  "BILL_AMT2": 26060.0,
+  "BILL_AMT3": 0.0,
+  "BILL_AMT4": 2650.0,
+  "BILL_AMT5": 3320.0,
+  "BILL_AMT6": 2764.0,
+  "PAY_AMT1": 26060.0,
+  "PAY_AMT2": 0.0,
+  "PAY_AMT3": 3472.0,
+  "PAY_AMT4": 2320.0,
+  "PAY_AMT5": 1764.0,
+  "PAY_AMT6": 2841.0
+}</textarea></label><button>Рассчитать вероятность</button></form><pre id="result"></pre></main><script>document.getElementById('form').onsubmit=async e=>{e.preventDefault();const get=id=>document.getElementById(id).value;try{const features=JSON.parse(get('features'));const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':get('key')},body:JSON.stringify({...features,experiment_id:get('id')})});document.getElementById('result').textContent=JSON.stringify(await r.json(),null,2)}catch(e){document.getElementById('result').textContent=e.message}}</script></html>

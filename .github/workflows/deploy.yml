@@ -1,0 +1,37 @@
+name: deploy-monitor
+on:
+  workflow_call:
+    inputs:
+      environment: {required: true, type: string}
+      image: {required: true, type: string}
+      tag: {required: true, type: string}
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, scoring-deploy]
+    environment: ${{ inputs.environment }}
+    env:
+      NAMESPACE: ${{ inputs.environment }}
+      BACKEND_IMAGE: ${{ inputs.image }}-backend:${{ inputs.tag }}
+      FRONTEND_IMAGE: ${{ inputs.image }}-frontend:${{ inputs.tag }}
+      SCORING_API_KEY: ${{ secrets.SCORING_API_KEY }}
+      SCORING_HOST: ${{ vars.SCORING_HOST }}
+      TLS_SECRET: ${{ vars.TLS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - uses: imranismail/setup-kustomize@v2
+      - name: Configure cluster credentials
+        env: {KUBECONFIG_B64: '${{ secrets.KUBECONFIG_B64 }}'}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Deploy and smoke test with rollback
+        run: scripts/deploy.sh
+      - name: Monitor cluster status
+        run: |
+          kubectl -n "$NAMESPACE" get pods,svc,hpa
+          kubectl -n "$NAMESPACE" get deployment backend -o jsonpath='{.status.availableReplicas}'
+          kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout=120s
+      - if: failure()
+        run: kubectl -n "$NAMESPACE" get events --sort-by=.lastTimestamp || true

@@ -1,0 +1,32 @@
+stages:
+  data:
+    cmd: python -m ml.data
+    deps:
+      - ml/data.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    outs:
+      - data/train.csv
+      - data/reference.csv
+      - data/current.csv
+      - data/fresh_train.csv
+      - data/fresh_test.csv
+  train:
+    cmd: python -m ml.train --out models/a && python -m ml.train --out models/b --seed 43
+    deps:
+      - ml/train.py
+      - ml/data.py
+      - data/train.csv
+      - data/reference.csv
+    outs:
+      - models/a
+      - models/b
+  validate:
+    cmd: python -m ml.validate
+    deps:
+      - ml/validate.py
+      - models/a
+      - data/reference.csv
+    metrics:
+      - reports/validation.json:
+          cache: false

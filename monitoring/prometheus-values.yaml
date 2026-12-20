@@ -1,0 +1,30 @@
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 7d
+    additionalScrapeConfigs:
+      - job_name: pushgateway
+        honor_labels: true
+        static_configs:
+          - targets: ['pushgateway-prometheus-pushgateway.monitoring.svc:9091']
+alertmanager:
+  enabled: true
+  config:
+    global: {resolve_timeout: 5m}
+    route: {receiver: default, group_by: [alertname, namespace], group_wait: 30s}
+    receivers: [{name: default}]
+grafana:
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+    alerts:
+      enabled: true
+      searchNamespace: monitoring
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc:3100

@@ -1,0 +1,90 @@
+schema: '2.0'
+stages:
+  data:
+    cmd: python -m ml.data
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 036288fad0331c6e20dd5fce7a6644e3
+      size: 696070
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a2d14978edfa15fd683ffe83018b0980
+      size: 2782455
+    - path: ml/data.py
+      hash: md5
+      md5: 0316fd28daa9aa664c4521d06ec9b8e0
+      size: 2414
+    outs:
+    - path: data/current.csv
+      hash: md5
+      md5: 6af509730168a8e64c8d16d78ecd3149
+      size: 63804
+    - path: data/fresh_test.csv
+      hash: md5
+      md5: be825a1d6f8fb00c8269a4f50ccd4d78
+      size: 160324
+    - path: data/fresh_train.csv
+      hash: md5
+      md5: 8c23c7271035ee98dd571930279884b2
+      size: 2261577
+    - path: data/reference.csv
+      hash: md5
+      md5: c1796f4ea8521f2216544be5b895592f
+      size: 322265
+    - path: data/train.csv
+      hash: md5
+      md5: 91c39ee30d4c61a8fe36184b2eeb373d
+      size: 2052322
+  train:
+    cmd: python -m ml.train --out models/a && python -m ml.train --out models/b 
+      --seed 43
+    deps:
+    - path: data/reference.csv
+      hash: md5
+      md5: c1796f4ea8521f2216544be5b895592f
+      size: 322265
+    - path: data/train.csv
+      hash: md5
+      md5: 91c39ee30d4c61a8fe36184b2eeb373d
+      size: 2052322
+    - path: ml/data.py
+      hash: md5
+      md5: 0316fd28daa9aa664c4521d06ec9b8e0
+      size: 2414
+    - path: ml/train.py
+      hash: md5
+      md5: 34db18661e84d3353c5bb775adc66c64
+      size: 4946
+    outs:
+    - path: models/a
+      hash: md5
+      md5: 52a84d99d27e02bef77f4d1f73a66dce.dir
+      size: 78099
+      nfiles: 4
+    - path: models/b
+      hash: md5
+      md5: 2fd377f29f509fc4ec98e1b9c02dfc6f.dir
+      size: 78522
+      nfiles: 4
+  validate:
+    cmd: python -m ml.validate
+    deps:
+    - path: data/reference.csv
+      hash: md5
+      md5: c1796f4ea8521f2216544be5b895592f
+      size: 322265
+    - path: ml/validate.py
+      hash: md5
+      md5: 1ccb661e6dc4f28b7144e8b1b441f8ae
+      size: 2055
+    - path: models/a
+      hash: md5
+      md5: 52a84d99d27e02bef77f4d1f73a66dce.dir
+      size: 78099
+      nfiles: 4
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: ebbce2f2716c5a0d3b8d67cc9c7fea73
+      size: 683

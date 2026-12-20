@@ -1,0 +1,1 @@
+HCL parse: 7; YAML parse: 13; shell syntax passed. Terraform provider/cluster validation pending.

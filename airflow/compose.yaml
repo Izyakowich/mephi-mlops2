@@ -1,0 +1,14 @@
+services:
+  airflow:
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /work/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      PYTHONPATH: /work
+    volumes:
+      - ../:/work
+    ports: ['127.0.0.1:8081:8080']

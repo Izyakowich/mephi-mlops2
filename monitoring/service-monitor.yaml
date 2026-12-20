@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: scoring
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [staging, production]
+  selector: {matchLabels: {app: backend}}
+  endpoints: [{port: http, path: /metrics, interval: 15s}]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: scoring-alerts, namespace: monitoring}
+spec:
+  groups:
+    - name: scoring
+      rules:
+        - alert: ScoringHighErrorRate
+          expr: 'sum by(namespace) (rate(scoring_requests_total{status="500"}[5m])) / clamp_min(sum by(namespace) (rate(scoring_requests_total[5m])), 0.001) > 0.05'
+          for: 5m
+          labels: {severity: critical}
+          annotations: {summary: 'Inference errors above 5%', runbook: 'docs/runbook.md'}
+        - alert: ScoringLatencyHigh
+          expr: 'histogram_quantile(0.95, sum by (namespace,le) (rate(scoring_inference_seconds_bucket[5m]))) > 0.1'
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: 'P95 inference latency above 100ms'}
+        - alert: ScoringDown
+          expr: 'up{job="backend"} == 0'
+          for: 2m
+          labels: {severity: critical}
+          annotations: {summary: 'Backend scrape failed'}
+        - alert: ScoringDrift
+          expr: 'scoring_drift_share >= 0.2 or scoring_auc_drop > 0.05'
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: 'Data drift or quality decay: investigate labels and retraining'}

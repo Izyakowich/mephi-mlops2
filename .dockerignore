@@ -1,0 +1,10 @@
+.git
+.venv
+models
+/data/*
+!/data/processed/
+!/data/processed/*.csv
+reports
+**/__pycache__
+infra
+.env

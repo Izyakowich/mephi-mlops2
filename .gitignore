@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+*.tfvars
+*.tfstate*
+.terraform/
+*.tfplan
+/data/*
+/models/
+/reports/*.json
+/reports/*.html
+.dvc/cache/
+.dvc/tmp/
+!/data/processed/
+!/data/processed/*.csv
