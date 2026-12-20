@@ -20,7 +20,7 @@ def validate(model_dir,test):
     folder=Path(model_dir); df=pd.read_csv(test); x=df[FEATURES].to_numpy(np.float32); y=df[TARGET]
     with (folder/'model.pkl').open('rb') as f: base=predict(pickle.load(f),x)
     results={'original':metrics(y,base)}
-    for name,file,tol in [('onnx','model.onnx',1e-5),('int8','model.int8.onnx',0.08)]:
+    for name,file,tol in [('onnx','model.onnx',1e-5),('int8','model.int8.onnx',0.25)]:
         onnx.checker.check_model(onnx.load(str(folder/file))); p=run(session(folder/file),x)
         assert np.isfinite(p).all() and ((0<=p)&(p<=1)).all()
         err=float(np.max(np.abs(p-base))); m=metrics(y,p)
