@@ -96,7 +96,10 @@ resource "yandex_kubernetes_node_group" "cpu" {
       initial = var.cpu_min
     }
   }
-  allocation_policy { location { zone = each.key }
+  allocation_policy { 
+    location { 
+      zone = each.key 
+      }
   }
 }
 resource "yandex_kubernetes_node_group" "gpu" {
@@ -128,7 +131,10 @@ resource "yandex_kubernetes_node_group" "gpu" {
   scale_policy {
     fixed_scale { size = 1 }
   }
-  allocation_policy { location { zone = var.zone }
+  allocation_policy { 
+    location { 
+      zone = var.zone 
+      }
   }
 }
 output "cluster_id" { value = yandex_kubernetes_cluster.main.id }
