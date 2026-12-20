@@ -22,7 +22,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel
 COPY --from=wheels /wheels /wheels
 RUN pip install --no-cache-dir --no-index --find-links=/wheels \
-    numpy onnxruntime fastapi starlette uvicorn prometheus-client \
+    numpy onnxruntime fastapi starlette==1.6.0 uvicorn prometheus-client \
     && rm -rf /wheels \
     && useradd --uid 10001 --create-home app
 COPY backend ./backend
