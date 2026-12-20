@@ -19,7 +19,7 @@ jobs:
       - id: registry
         run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11', cache: pip}
+        with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements-monitor.txt
       - run: |
           test -d .dvc || dvc init --no-scm
@@ -36,14 +36,14 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    permissions: {contents: read, packages: write}
+    permissions: { contents: read, packages: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11', cache: pip}
+        with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt
       - uses: actions/download-artifact@v4
-        with: {name: build-output, path: .}
+        with: { name: build-output, path: . }
       - run: python -m pytest -q
       - uses: hashicorp/setup-terraform@v3
       - run: |
@@ -54,25 +54,54 @@ jobs:
       - run: |
           docker build -f backend/Dockerfile -t "${{ needs.build.outputs.image }}-backend:${{ github.sha }}" .
           docker build -f frontend/Dockerfile -t "${{ needs.build.outputs.image }}-frontend:${{ github.sha }}" .
-      - uses: aquasecurity/trivy-action@0.28.0
-        with: {scan-type: fs, scan-ref: '.', severity: 'CRITICAL,HIGH', scanners: 'secret', exit-code: '1'}
-      - uses: aquasecurity/trivy-action@0.28.0
-        with: {image-ref: '${{ needs.build.outputs.image }}-backend:${{ github.sha }}', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1'}
-      - uses: aquasecurity/trivy-action@0.28.0
-        with: {image-ref: '${{ needs.build.outputs.image }}-frontend:${{ github.sha }}', severity: 'CRITICAL,HIGH', ignore-unfixed: true, exit-code: '1'}
+      - uses: aquasecurity/trivy-action@0.36.0
+        with:
+          {
+            scan-type: fs,
+            scan-ref: ".",
+            severity: "CRITICAL,HIGH",
+            scanners: "secret",
+            exit-code: "1",
+          }
+      - uses: aquasecurity/trivy-action@0.36.0
+        with:
+          {
+            image-ref: "${{ needs.build.outputs.image }}-backend:${{ github.sha }}",
+            severity: "CRITICAL,HIGH",
+            ignore-unfixed: true,
+            exit-code: "1",
+          }
+      - uses: aquasecurity/trivy-action@0.36.0
+        with:
+          {
+            image-ref: "${{ needs.build.outputs.image }}-frontend:${{ github.sha }}",
+            severity: "CRITICAL,HIGH",
+            ignore-unfixed: true,
+            exit-code: "1",
+          }
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           echo '${{ secrets.GITHUB_TOKEN }}' | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
           docker push "${{ needs.build.outputs.image }}-backend:${{ github.sha }}"
           docker push "${{ needs.build.outputs.image }}-frontend:${{ github.sha }}"
   staging:
-    needs: [build,test]
+    needs: [build, test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     uses: ./.github/workflows/deploy.yml
-    with: {environment: staging, image: '${{ needs.build.outputs.image }}', tag: '${{ github.sha }}'}
+    with:
+      {
+        environment: staging,
+        image: "${{ needs.build.outputs.image }}",
+        tag: "${{ github.sha }}",
+      }
     secrets: inherit
   production:
     needs: [build, staging]
     uses: ./.github/workflows/deploy.yml
-    with: {environment: production, image: '${{ needs.build.outputs.image }}', tag: '${{ github.sha }}'}
+    with:
+      {
+        environment: production,
+        image: "${{ needs.build.outputs.image }}",
+        tag: "${{ github.sha }}",
+      }
     secrets: inherit
