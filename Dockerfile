@@ -10,7 +10,7 @@ COPY release /release
 RUN if [ -f /release/model.int8.onnx ]; then test -f /release/metadata.json && cp /release/model.int8.onnx /release/metadata.json /app/models/b/; fi
 FROM python:3.11-slim AS wheels
 WORKDIR /app
-RUN pip wheel --no-cache-dir --wheel-dir=/wheels numpy==1.26.4 onnxruntime==1.20.1 fastapi==0.115.6 uvicorn==0.34.0 prometheus-client==0.21.1
+RUN pip wheel --no-cache-dir --wheel-dir=/wheels numpy==1.26.4 onnxruntime==1.20.1 fastapi==0.141.1 uvicorn==0.34.0 prometheus-client==0.21.1
 FROM python:3.11-slim AS runtime
 WORKDIR /app
 COPY --from=wheels /wheels /wheels
