@@ -54,7 +54,7 @@ jobs:
       - run: |
           docker build -f backend/Dockerfile -t "${{ needs.build.outputs.image }}-backend:${{ github.sha }}" .
           docker build -f frontend/Dockerfile -t "${{ needs.build.outputs.image }}-frontend:${{ github.sha }}" .
-      - uses: aquasecurity/trivy-action@0.36.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           {
             scan-type: fs,
@@ -63,7 +63,7 @@ jobs:
             scanners: "secret",
             exit-code: "1",
           }
-      - uses: aquasecurity/trivy-action@0.36.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           {
             image-ref: "${{ needs.build.outputs.image }}-backend:${{ github.sha }}",
@@ -71,7 +71,7 @@ jobs:
             ignore-unfixed: true,
             exit-code: "1",
           }
-      - uses: aquasecurity/trivy-action@0.36.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           {
             image-ref: "${{ needs.build.outputs.image }}-frontend:${{ github.sha }}",
