@@ -91,19 +91,6 @@ dvc push
 
 ## 3. Kubernetes и CI/CD
 
-В кластере установите поддерживаемый Ingress Nginx controller в namespace ingress-nginx, metrics-server (если не установлен), создайте DNS и TLS-секрет в namespace среды. Для учебного теста с закрытым доступом разрешён staging без TLS; production скрипт требует TLS. Если GHCR приватный, настройте imagePullSecret для default service account каждого namespace (раздельные минимальные credentials). Не помещайте реальный ключ в `k8s/secret.example.yaml`.
-
-```bash
-export NAMESPACE=staging
-export BACKEND_IMAGE=ghcr.io/OWNER/REPO-backend:COMMIT_SHA
-export FRONTEND_IMAGE=ghcr.io/OWNER/REPO-frontend:COMMIT_SHA
-export SCORING_HOST=staging.example.org
-export SCORING_API_KEY='REPLACE_WITH_STRONG_SECRET'
-# export TLS_SECRET=scoring-tls
-scripts/deploy.sh
-```
-
-Ingress обслуживает frontend и его `/api/predict` proxy к Service backend. NetworkPolicy пускает backend только от frontend/monitoring. Port-forward можно использовать для локального smoke test. HPA и PDB включены. В GitHub Actions pipeline: build (DVC, benchmarks, drift) → test (pytest, Terraform validate, Docker builds, Trivy) → staging deploy и status → production deploy и status. SHA tag вместо latest, rollback при сбое. Trivy блокирует HIGH/CRITICAL найденные уязвимости c исправлением; при новых CVE обновите зависимости, а не отключайте scan. Фактический CI в GitHub не запускался.
 
 В GitHub создайте environments `staging`, `production`. Для каждого: secret `KUBECONFIG_B64` (read/write только в нужной namespace, namespace создать заранее или дать create namespace), `SCORING_API_KEY`; vars `SCORING_HOST`, `TLS_SECRET` (production обязательно), production required reviewers. Для доступа к защищённому API кластера зарегистрируйте self-hosted Linux runner с label `scoring-deploy`, разрешённым IP и зависимостями. В GitHub загрузите проект в собственный репозиторий: `git init`, `git add .`, `git commit -m 'MLOps project'`, настройте origin и push main. Не коммитьте `.env`, tfvars, credentials или новые необезличенные данные. Исходные обработанные CSV уже были в Git. При создании PR из fork pipeline не делает deploy. Для самостоятельного rollback см. runbook.
 
