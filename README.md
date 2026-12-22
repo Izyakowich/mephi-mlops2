@@ -1,6 +1,6 @@
 # Промышленное развёртывание кредитной скоринговой системы с полным MLOps-циклом
 
-Учебный итоговый проект. MLP + ONNX + INT8 + FastAPI + Yandex Cloud Terraform + Docker/Kubernetes + GitHub Actions + Prometheus/Grafana/Loki + Evidently + Airflow. Реальные измерения на локальном CPU приложены, внешние развёртывания требуют собственных аккаунтов и доступа. 
+Учебный итоговый проект. MLP + ONNX + INT8 + FastAPI + Yandex Cloud Terraform + Docker/Kubernetes + GitHub Actions + Prometheus/Grafana/Loki + Evidently + Airflow. 
 
 ## Быстрый запуск (Python 3.11 или 3.12)
 
