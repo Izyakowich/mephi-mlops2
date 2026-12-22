@@ -124,17 +124,3 @@ Prometheus stack: ServiceMonitor backend, инфраструктурные ме�
 
 A/B в API: стабильное хеширование experiment_id; A=90%, B=10%, параметр AB_PERCENT. Возвращаются variant и version; офлайн оценка с независимыми группами в `monitoring/ab.py`; в реальном сервисе присоединять отложенные метки, сравнивать статистику/интервалы и критерии fairness. Для продвижения прошедшего gate кандидата: `python scripts/promote_candidate.py`, проверить артефакты и открыть review PR с `release/model.int8.onnx`, `release/metadata.json`. Docker training stage подключит кандидат в группу B. Pipeline после merge разворачивает его. Если не принят — не продвигать; исходный A остаётся неизменным. Не продвигать автоматически модель только на основании одной метрики.
 
-## 6. Что сдавать
-
-| Критерий      | Баллы по заданию | Файлы / проверка                                                                 |
-| ------------- | ---------------: | -------------------------------------------------------------------------------- |
-| Модель        |                5 | ml/train.py, validate.py, benchmark.py; docs/benchmark.md; reports (GPU pending) |
-| Cloud         |                7 | infra/modules/_, environments/_, bootstrap (apply pending)                       |
-| Docker/K8s    |                8 | Dockerfile x2, compose, k8s/app.yaml, deploy.sh, HPA                             |
-| CI/CD         |                5 | .github/workflows/\*, Trivy, rollback, staging→prod (run pending)                |
-| Мониторинг    |                8 | monitoring/\*, dashboard, metrics/log alerts, runbook, install script            |
-| Drift         |                7 | monitoring/drift.py, ab.py, отчёты, A/B API                                      |
-| Автоматизация |                5 | airflow/dags/retraining.py, ml/retrain.py, promote script, HPA                   |
-| Документация  |                5 | README, architecture, benchmark, runbook                                         |
-
-**Локально выполнено:** обучение двух MLP, экспорт, quantization, onnx validation, DVC repro, 12 тестов (10 тестов прежнего проекта + 2 новых API-теста), benchmarks CPU 1/4 threads и HTTP, Evidently drift, офлайн A/B, retraining gate, HCL/YAML parse/shell syntax. **Не выполнено фактическое внешнее развёртывание** Terraform apply, Docker build, K8s/Helm, GitHub Actions, запуск Airflow-контейнера, GPU benchmark — нет облачного аккаунта, GPU и нужной инфраструктуры. Конфигурации предоставлены для запуска, а не как доказательство работы в облаке. Опциональные Istio blue-green/shadow/Seldon, георепликация, Redis не включены; реализованы rollback, HPA и базовый cluster autoscaling. В отчёте не выдаются предполагаемые результаты за измеренные.
